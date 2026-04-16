@@ -29,6 +29,12 @@ if (fs.existsSync(serviceAccountPath)) {
   // Fallback to Env variable (for Render/Heroku)
   try {
     const serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
+
+    // Robust Fix: Ensure newlines are correctly formatted in the Environment Variable too
+    if (serviceAccount.private_key) {
+      serviceAccount.private_key = serviceAccount.private_key.replace(/\\n/g, '\n');
+    }
+
     admin.initializeApp({
       credential: admin.credential.cert(serviceAccount)
     });
